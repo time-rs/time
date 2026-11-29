@@ -787,12 +787,14 @@ impl Date {
         let (year, ordinal) = self.to_ordinal_date();
 
         // The algorithm requires a non-negative year. Add the lowest value to make it so. This is
-        // adjusted for at the end with the final subtraction.
-        let adj_year = year + 999_999;
+        // adjusted for at the end with the final subtraction. As every intermediate value is
+        // non-negative, unsigned arithmetic is used, which also lets `1461 * adj_year` fit in a
+        // `u32` for all supported years.
+        let adj_year = (year + 999_999).cast_unsigned();
         let century = adj_year / 100;
 
-        let days_before_year = (1461 * adj_year as i64 / 4) as i32 - century + century / 4;
-        days_before_year + ordinal as i32 - 363_521_075
+        let days_before_year = 1461 * adj_year / 4 - century + century / 4;
+        (days_before_year + ordinal as u32).cast_signed() - 363_521_075
     }
 
     /// Add a number of days to the date without checking for overflow.

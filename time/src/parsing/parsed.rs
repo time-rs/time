@@ -586,9 +586,16 @@ impl Parsed {
         input: &'a [u8],
         literal: &[u8],
     ) -> Result<&'a [u8], error::ParseFromDescription> {
-        input
-            .strip_prefix(literal)
-            .ok_or(error::ParseFromDescription::InvalidLiteral)
+        // Most literals are a single byte (such as a separator). Comparing that byte directly
+        // avoids a call to `memcmp`.
+        let remaining = match *literal {
+            [byte] => match input {
+                [first, rest @ ..] if *first == byte => Some(rest),
+                _ => None,
+            },
+            _ => input.strip_prefix(literal),
+        };
+        remaining.ok_or(error::ParseFromDescription::InvalidLiteral)
     }
 
     /// Parse a single component, mutating the struct. The remaining input is returned as the `Ok`
