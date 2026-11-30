@@ -29,7 +29,7 @@ quickcheck_macros = "1.0.0"
 rand08 = { package = "rand", version = "0.8.6", default-features = false }
 rand09 = { package = "rand", version = "0.9.4", default-features = false }
 rand010 = { package = "rand", version = "0.10.1", default-features = false }
-rstest = { version = "0.26.1", default-features = false }
+rstest = { version = "0.29.1", default-features = false }
 rstest_reuse = "0.7.0"
 # ^1.0.184 due to serde-rs/serde#2538
 serde = { version = "1.0.184", default-features = false }
