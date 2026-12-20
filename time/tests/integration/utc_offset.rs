@@ -154,8 +154,14 @@ fn is_negative(#[case] offset: UtcOffset, #[case] expected: bool) {
 #[case(offset!(-23:59), offset!(-23:58), Ordering::Less)]
 #[case(offset!(+23:59:59), offset!(+23:59:58), Ordering::Greater)]
 #[case(offset!(-23:59:59), offset!(-23:59:58), Ordering::Less)]
+#[case(offset!(-05:30), offset!(-01:30), Ordering::Less)]
+#[case(offset!(-05:30), offset!(-02:00), Ordering::Less)]
+#[case(offset!(-00:01:00), offset!(-00:00:59), Ordering::Less)]
+#[case(offset!(-25:59:59), offset!(-00:01:00), Ordering::Less)]
 fn ordering(#[case] a: UtcOffset, #[case] b: UtcOffset, #[case] expected: Ordering) {
     assert_eq!(a.cmp(&b), expected);
+    assert_eq!(b.cmp(&a), expected.reverse());
+    assert_eq!(a.whole_seconds().cmp(&b.whole_seconds()), expected);
 }
 
 #[rstest]

@@ -142,9 +142,9 @@ impl UtcOffset {
     /// reasons.
     #[inline]
     const fn as_i32_for_comparison(self) -> i32 {
-        (self.hours.get() as i32) << 16
-            | (self.minutes.get() as i32) << 8
-            | (self.seconds.get() as i32)
+        ((self.hours.get() as i32) << 16)
+            + ((self.minutes.get() as i32) << 8)
+            + (self.seconds.get() as i32)
     }
 
     /// A `UtcOffset` that is UTC.
