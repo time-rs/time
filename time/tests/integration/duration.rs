@@ -896,6 +896,30 @@ fn div_int_assign(
 }
 
 #[rstest]
+fn mul_div_unsigned_high_bit() {
+    assert_eq!(1.seconds() * 200u8, 200.seconds());
+    assert_eq!(255u8 * 1.seconds(), 255.seconds());
+    assert_eq!((-1).seconds() * 200u8, (-200).seconds());
+    let mut d = 1.seconds();
+    d *= 200u8;
+    assert_eq!(d, 200.seconds());
+
+    assert_eq!(1.seconds() * 40_000u16, 40_000.seconds());
+    assert_eq!(40_000u16 * 1.seconds(), 40_000.seconds());
+    assert_eq!(1.seconds() * 3_000_000_000u32, 3_000_000_000.seconds());
+    assert_eq!(3_000_000_000u32 * 1.seconds(), 3_000_000_000.seconds());
+
+    assert_eq!(1_000.seconds() / 200u8, 5.seconds());
+    assert_eq!((-1_000).seconds() / 200u8, (-5).seconds());
+    let mut d = 1_000.seconds();
+    d /= 200u8;
+    assert_eq!(d, 5.seconds());
+
+    assert_eq!(80_000.seconds() / 40_000u16, 2.seconds());
+    assert_eq!(6_000_000_000.seconds() / 3_000_000_000u32, 2.seconds());
+}
+
+#[rstest]
 #[case(1.seconds(), 0.5.seconds(), 2.)]
 #[case(2.seconds(), 0.25.seconds(), 8.)]
 fn div(#[case] lhs: SignedDuration, #[case] rhs: SignedDuration, #[case] expected: f64) {

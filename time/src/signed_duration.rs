@@ -1623,18 +1623,18 @@ impl SubAssign<SignedDuration> for StdDuration {
     }
 }
 
-/// Given a value and whether it is signed, cast it to the signed version.
-macro_rules! cast_signed {
+/// Widen a signed or unsigned integer to `i128` without changing its numeric value.
+macro_rules! widen_to_i128 {
     (@signed $val:ident) => {
-        $val
+        $val.widen::<i128>()
     };
     (@unsigned $val:ident) => {
-        $val.cast_signed()
+        $val.widen::<u128>().cast_signed()
     };
 }
 
 /// Implement `Mul` (reflexively), `MulAssign`, `Div`, and `DivAssign` for `SignedDuration` for
-/// various signed types.
+/// various signed and unsigned integer types.
 macro_rules! duration_mul_div_int {
     ($(@$signedness:ident $type:ty),+ $(,)?) => {$(
         impl Mul<$type> for SignedDuration {
@@ -1648,7 +1648,7 @@ macro_rules! duration_mul_div_int {
             fn mul(self, rhs: $type) -> Self::Output {
                 Self::nanoseconds_i128(
                     self.whole_nanoseconds()
-                        .checked_mul(cast_signed!(@$signedness rhs).widen::<i128>())
+                        .checked_mul(widen_to_i128!(@$signedness rhs))
                         .expect("overflow when multiplying duration")
                 )
             }
@@ -1688,7 +1688,7 @@ macro_rules! duration_mul_div_int {
             #[track_caller]
             fn div(self, rhs: $type) -> Self::Output {
                 Self::nanoseconds_i128(
-                    self.whole_nanoseconds() / cast_signed!(@$signedness rhs).widen::<i128>()
+                    self.whole_nanoseconds() / widen_to_i128!(@$signedness rhs)
                 )
             }
         }
